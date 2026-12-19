@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171d23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dune Stations">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Dune – Stations écologiques</title>
+<style>
+:root{color-scheme:dark;--bg:#171d23;--panel:#242c33;--gold:#d9b77d;--muted:#b8b8b3;--line:#48515a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#171d23,#30302b);color:#f5f1e8;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:620px;margin:auto;padding:20px 0 36px}.eyebrow{text-align:center;color:var(--gold);letter-spacing:.18em;font-size:11px}
+h1{text-align:center;color:var(--gold);font-size:35px;letter-spacing:.22em;margin:8px 0 2px}h2{font-size:20px;margin:0 0 12px}h3{color:var(--gold);margin:0 0 8px}
+header{padding:18px 0 22px}.sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.12em}
+.panel{background:rgba(36,44,51,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 28px #0003}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:13px;line-height:1.45}
+.progress{display:flex;gap:5px;margin:12px 0}.progress i{height:7px;flex:1;background:#555b60;border-radius:10px}.progress i.used{background:var(--gold)}
+button{border:0;border-radius:12px;padding:14px 13px;font-size:15px;font-weight:650;background:var(--gold);color:#1b2024;width:100%;margin-top:9px;cursor:pointer}
+button.secondary{background:#39434b;color:#f5f1e8;border:1px solid #59636b}button:disabled{opacity:.35;cursor:not-allowed}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice button{height:100%}.card{border:1px solid #77684d;background:linear-gradient(145deg,#2b3032,#1e252a);border-radius:16px;padding:18px;margin:12px 0}.cardtitle{text-align:center;font-size:25px;color:var(--gold);font-weight:750;margin:8px 0}.original{text-align:center;color:var(--muted);font-size:12px;margin-bottom:16px}.effect{font-size:17px;line-height:1.5}.note{background:#353b3e;padding:12px;border-radius:10px;margin-top:14px;font-size:13px;line-height:1.45}
+.steps label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff16;font-size:14px;line-height:1.4}.steps input{accent-color:#d9b77d;width:18px;height:18px;flex-shrink:0}
+.log{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14;font-size:14px}.pill{font-size:11px;border:1px solid #72806f;color:#c5e0bb;border-radius:20px;padding:4px 8px}
+.notice{padding:12px;border-radius:10px;background:#333c42;color:#e8dfce;font-size:13px;line-height:1.45;margin:10px 0}
+footer{text-align:center;color:#8f9699;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">ARRAKIS · IMPERIUM</div><h1>D U N E</h1><div class="sub">ASSISTANT DES STATIONS ÉCOLOGIQUES</div></header>
+<section class="panel">
+ <div class="row"><strong>Pioche écologique</strong><span id="count" class="pill">6 / 6 restantes</span></div>
+ <div id="progress" class="progress"></div>
+ <p class="muted">Quand une Légion Atréides entre dans une région contenant une station écologique, le joueur Atréides choisit : appliquer la règle normale du jeton, ou piocher une carte et en appliquer l'effet en ignorant le symbole caché du jeton.</p>
+ <div class="choice"><button id="draw">🎴 Tirer une carte</button><button class="secondary" id="normal">Règle normale</button></div>
+ <div id="notice" class="notice" hidden></div>
+</section>
+<section id="current" class="panel" hidden>
+ <div class="row"><strong>Carte révélée</strong><span id="status" class="pill">À résoudre</span></div>
+ <div class="card"><div class="eyebrow">DOCUMENT IMPÉRIAL · CONFIDENTIEL</div><div class="cardtitle" id="name"></div><div class="original" id="original"></div><h3>EFFET DE LA STATION</h3><div class="effect" id="effect"></div><div class="note" id="note"></div></div>
+ <h3>Aide à l'arbitrage</h3><div id="steps" class="steps"></div>
+ <button id="resolve">✓ Confirmer la résolution</button>
+ <button id="next" class="secondary" hidden>Station suivante</button>
+</section>
+<section class="panel"><div class="row"><h2>Journal de partie</h2><span id="historyCount" class="pill">0 / 6</span></div><div id="history" class="muted">Aucune carte révélée.</div></section>
+<section class="panel"><h2>Nouvelle partie</h2><p class="muted">Mélange les six cartes et réinitialise le journal.</p><button class="secondary" id="reset">↻ Réinitialiser et mélanger</button></section>
+<footer>Application compagnon non officielle · Dune: War for Arrakis<br>Effets traduits depuis le document officiel « Ecological Testing Station Cards » (6 cartes).</footer>
+</main>
+<script>
+const cards=[
+{name:"Le Sietch perdu",original:"The Lost Sietch",effect:"Placez 1 jeton de déploiement et 1 chef Naib dans cette région.",steps:["Prenez 1 jeton de déploiement.","Placez-le dans la région de la station.","Placez également un chef Naib dans cette région."],note:"La station écologique et la carte sont défaussées après résolution."},
+{name:"Nid de ver des sables",original:"Sandworm Nest",effect:"Placez 1 Ver des sables dans une région désertique adjacente vide de votre choix.",steps:["Choisissez une région désertique adjacente.","Vérifiez qu'elle est vide.","Placez-y un Ver des sables."],note:"La station écologique et la carte sont défaussées après résolution."},
+{name:"Panoplia Propheticus",original:"Panoplia Propheticus",effect:"Si Paul ou Jessica se trouvent actuellement dans cette région, avancez immédiatement le marqueur de Prescience Kwisatz Haderach de 2 cases.",steps:["Vérifiez si Paul ou Jessica se trouve dans cette région.","Si Paul ou Jessica est présent, avancez immédiatement le marqueur de Prescience Kwisatz Haderach de 2 cases.","Si aucun des deux n'est présent, il n'y a pas d'effet supplémentaire."],note:"La station écologique et la carte sont défaussées après résolution."},
+{name:"Embuscade Harkonnen",original:"Harkonnen Ambush",effect:"Le joueur Harkonnen effectue une attaque spéciale contre la Légion Atréides dans cette région : lancez 3 dés de combat. Chaque résultat ⑻ée inflige 1 touche et chaque résultat Explosion inflige 2 touches. Si au moins une unité Atréides survit, avancez le marqueur de Prescience Jihad de 2 cases.",steps:["Le joueur Harkonnen lance 3 dés de combat.","Chaque résultat Épée vaut 1 touche ; chaque résultat Explosion vaut 2 touches.","Résolvez les touches contre la Légion Atréides présente dans la région.","Si au moins une unité Atréides survit, avancez le marqueur de Prescience Jihad de 2 cases."],note:"La station écologique et la carte sont défaussées après résolution."},
+{name:"Palmeraie secrète",original:"Secret Palmary",effect:"Révélez le jeton de station écologique, mais ne le défaussez pas. Au début de la phase de fin de manche, si des unités Atréides se trouvent dans la même région que le jeton, défaussez-le et avancez immédiatement le marqueur de Prescience Sand Dwellers de 2 cases. Sinon, défaussez simplement le jeton.",steps:["Révélez le jeton de station écologique sans le défausser.","Au début de la phase de fin de manche, vérifiez si des unités Atréides sont dans la même région que le jeton.","Si oui, défaussez le jeton et avancez immédiatement le marqueur de Prescience Sand Dwellers de 2 cases.","Sinon, défaussez simplement le jeton."],note:"Exception importante : le jeton reste sur le plateau jusqu'au début de la phase de fin de manche."},
+{name:"Équipement de terraformation",original:"Terraforming Equipment",effect:"Effectuez immédiatement une action Pouvoir du désert.",steps:["Le joueur Atréides effectue une action Pouvoir du désert.","Appliquez les règles normales de cette action."],note:"La station écologique et la carte sont défaussées après résolution."}
+];
+let deck=[],history=[],current=null,resolved=false,standardCount=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function update(){ $('count').textContent=deck.length+' / 6 restantes';$('progress').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i>=deck.length?'used':'')+'"></i>').join('');$('historyCount').textContent=history.length+' / 6';$('history').innerHTML=history.length?history.map((n,i)=>`<div class="log"><span class="pill">${i+1}</span><strong>${cards[n].name}</strong></div>`).join(''):'Aucune carte révélée.';$('draw').disabled=deck.length===0||(current!==null&&!resolved);$('normal').disabled=current!==null&&!resolved;}
+function showCard(n){current=n;resolved=false;const c=cards[n];$('current').hidden=false;$('name').textContent=c.name;$('original').textContent=c.original;$('effect').textContent=c.effect;$('note').textContent=c.note;$('status').textContent='À résoudre';$('steps').innerHTML=c.steps.map((s,i)=>`<label><input type="checkbox"><span>${s}</span></label>`).join('');$('resolve').hidden=false;$('next').hidden=true;$('notice').hidden=true;update();$('current').scrollIntoView({behavior:'smooth',block:'start'});}
+$('draw').onclick=()=>{if(!deck.length||current!==null&&!resolved)return;let n=deck.shift();history.push(n);showCard(n)};
+$('normal').onclick=()=>{if(current!==null&&!resolved)return;$('notice').hidden=false;$('notice').textContent="Règle normale : révélez le jeton de la station et appliquez l'effet associé à son symbole selon le livret de règles. Aucun tirage de carte écologique.";update()};
+$('resolve').onclick=()=>{resolved=true;$('status').textContent='Résolue';$('resolve').hidden=true;$('next').hidden=false;update()};
+$('next').onclick=()=>{current=null;$('current').hidden=true;if(deck.length){$('draw').disabled=false;$('notice').hidden=true;}else{$('notice').hidden=false;$('notice').textContent='Les six cartes ont été révélées. Lance une nouvelle partie pour remélanger.';}update()};
+$('reset').onclick=()=>{deck=shuffle([0,1,2,3,4,5]);history=[];current=null;resolved=false;$('current').hidden=true;$('notice').hidden=false;$('notice').textContent='Nouvelle partie : les six cartes ont été mélangées.';update();};
+deck=shuffle([0,1,2,3,4,5]);update();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
